@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Perfect Plot Fit</title>
+
+<style>
+html,body{
+height:100%;
+margin:0;
+}
+
+#map{
+height:100%;
+width:100%;
+}
+</style>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCyxXp18JT8KEytwPvtGW5jeo01BzSbvHA"></script>
+
+<script>
+
+function interpolate(p1,p2,t){
+return{
+lat:p1.lat+(p2.lat-p1.lat)*t,
+lng:p1.lng+(p2.lng-p1.lng)*t
+};
+}
+
+function initMap(){
+
+const boundary=[
+{lat:13.094067,lng:80.054676},
+{lat:13.094031,lng:80.054798},
+{lat:13.093973,lng:80.054785},
+{lat:13.094000,lng:80.054663}
+];
+
+const map=new google.maps.Map(document.getElementById("map"),{
+zoom:18,
+center:boundary[0],
+mapTypeId:"satellite"
+});
+
+/* draw boundary */
+
+new google.maps.Polygon({
+paths:boundary,
+strokeColor:"#FFD700",
+strokeWeight:3,
+fillColor:"#FFD700",
+fillOpacity:0.15,
+map:map
+});
+
+const rows=10;
+const cols=10;
+
+const A=boundary[0];
+const B=boundary[1];
+const C=boundary[2];
+const D=boundary[3];
+
+/* generate grid perfectly inside */
+
+for(let r=0;r<rows;r++){
+
+let leftTop=interpolate(A,D,r/rows);
+let leftBottom=interpolate(A,D,(r+1)/rows);
+
+let rightTop=interpolate(B,C,r/rows);
+let rightBottom=interpolate(B,C,(r+1)/rows);
+
+for(let c=0;c<cols;c++){
+
+let p1=interpolate(leftTop,rightTop,c/cols);
+let p2=interpolate(leftTop,rightTop,(c+1)/cols);
+let p3=interpolate(leftBottom,rightBottom,(c+1)/cols);
+let p4=interpolate(leftBottom,rightBottom,c/cols);
+
+new google.maps.Polygon({
+paths:[p1,p2,p3,p4],
+strokeColor:"#ffffff",
+strokeWeight:1,
+fillColor:"#6fbf4c",
+fillOpacity:0.6,
+map:map
+});
+
+}
+
+}
+
+}
+
+</script>
+
+</head>
+
+<body onload="initMap()">
+<div id="map"></div>
+</body>
+</html>
